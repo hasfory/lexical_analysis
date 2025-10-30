@@ -1,4 +1,4 @@
 program Test;
 begin
-  writeln('Hello, Pascal!');
+  a := $07AAJ23F;
 end.

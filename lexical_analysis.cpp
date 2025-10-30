@@ -147,25 +147,77 @@ struct Scanner {
     }
 
     optional<Token> tryNumber() {
-        int L = line, C = col;
+        int L = line, C = col; 
+
         if (peek() == '$') {
-            string lex; lex.push_back(get());
-            if (!isHex(peek())) return Token{ TokType::ERROR_, lex, L, C, "Expected hex digits after '$'" };
+            string lex; lex.push_back(get()); 
+
+            if (!isHex(peek())) {
+                if (isLetter(peek()) || isDigit(peek())) {
+                    while (isLetter(peek()) || isDigit(peek())) lex.push_back(get());
+                    return Token{ TokType::ERROR_, lex, L, C, "Invalid hex literal" };
+                }
+                return Token{ TokType::ERROR_, lex, L, C, "Expected hex digits after '$'" };
+            }
+
             while (isHex(peek())) lex.push_back(get());
+
+            if (isLetter(peek()) || isDigit(peek())) {
+                char invalidChar = peek();
+                string errMsg = "Invalid character '"; errMsg += invalidChar; errMsg += "' in hex literal";
+                while (isLetter(peek()) || isDigit(peek())) lex.push_back(get());
+                return Token{ TokType::ERROR_, lex, L, C, errMsg };
+            }
+
             return Token{ TokType::NUMBER_HEX, lex, L, C, "" };
         }
+
         if (peek() == '&') {
-            string lex; lex.push_back(get());
-            if (!isOct(peek())) return Token{ TokType::ERROR_, lex, L, C, "Expected octal digits after '&'" };
+            string lex; lex.push_back(get()); 
+
+            if (!isOct(peek())) {
+                if (isLetter(peek()) || isDigit(peek())) { 
+                    while (isLetter(peek()) || isDigit(peek())) lex.push_back(get());
+                    return Token{ TokType::ERROR_, lex, L, C, "Invalid octal literal" };
+                }
+                return Token{ TokType::ERROR_, lex, L, C, "Expected octal digits after '&'" };
+            }
+
             while (isOct(peek())) lex.push_back(get());
+
+            if (isLetter(peek()) || isDigit(peek())) { 
+                char invalidChar = peek();
+                string errMsg = "Invalid character '"; errMsg += invalidChar; errMsg += "' in octal literal";
+                while (isLetter(peek()) || isDigit(peek())) lex.push_back(get());
+                return Token{ TokType::ERROR_, lex, L, C, errMsg };
+            }
+
             return Token{ TokType::NUMBER_OCT, lex, L, C, "" };
         }
+
         if (peek() == '%') {
-            string lex; lex.push_back(get());
-            if (!isBin(peek())) return Token{ TokType::ERROR_, lex, L, C, "Expected binary digits after '%'" };
+            string lex; lex.push_back(get()); 
+
+            if (!isBin(peek())) {
+                if (isLetter(peek()) || isDigit(peek())) { 
+                    while (isLetter(peek()) || isDigit(peek())) lex.push_back(get());
+                    return Token{ TokType::ERROR_, lex, L, C, "Invalid binary literal" };
+                }
+                return Token{ TokType::ERROR_, lex, L, C, "Expected binary digits after '%'" };
+            }
+
             while (isBin(peek())) lex.push_back(get());
+
+            if (isLetter(peek()) || isDigit(peek())) { 
+                char invalidChar = peek();
+                string errMsg = "Invalid character '"; errMsg += invalidChar; errMsg += "' in binary literal";
+                while (isLetter(peek()) || isDigit(peek())) lex.push_back(get());
+                return Token{ TokType::ERROR_, lex, L, C, errMsg };
+            }
+
             return Token{ TokType::NUMBER_BIN, lex, L, C, "" };
         }
+
         if (!isDigit(peek())) return nullopt;
 
         string lex;
